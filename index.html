@@ -1,0 +1,3198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cliniway Time Warp</title>
+
+    <style>
+      :root {
+        --bg: #070a16;
+        --stroke: rgba(255, 255, 255, 0.1);
+        --muted: #b8c2f2;
+        --text: #f3f6ff;
+        --accent: #7aa2ff;
+        --accent2: #66f0d3;
+        --danger: #ff6b6b;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+        background:
+          radial-gradient(
+            1200px 700px at 15% 0%,
+            rgba(122, 162, 255, 0.2),
+            transparent 55%
+          ),
+          radial-gradient(
+            1200px 700px at 100% 10%,
+            rgba(102, 240, 211, 0.16),
+            transparent 55%
+          ),
+          var(--bg);
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 22px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        letter-spacing: 0.2px;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: stretch;
+      }
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(255, 255, 255, 0.02)
+        );
+        border: 1px solid var(--stroke);
+        border-radius: var(--radius);
+        padding: 14px;
+        box-shadow: var(--shadow);
+      }
+      .grow {
+        flex: 1 1 360px;
+      }
+      .half {
+        flex: 1 1 300px;
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input,
+      button,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 10px 10px;
+        outline: none;
+      }
+      input::placeholder {
+        color: rgba(243, 246, 255, 0.45);
+      }
+      button {
+        cursor: pointer;
+      }
+      button.primary {
+        background: linear-gradient(
+          135deg,
+          rgba(122, 162, 255, 0.28),
+          rgba(102, 240, 211, 0.18)
+        );
+        border-color: rgba(122, 162, 255, 0.42);
+      }
+      button.danger {
+        background: rgba(255, 107, 107, 0.14);
+        border-color: rgba(255, 107, 107, 0.32);
+      }
+      button.ghost {
+        background: rgba(0, 0, 0, 0.1);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .footer {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 3px 9px;
+        margin-right: 6px;
+        background: rgba(0, 0, 0, 0.12);
+      }
+
+      /* Zone cards */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .zone {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        padding: 12px;
+        background: linear-gradient(
+          180deg,
+          rgba(122, 162, 255, 0.08),
+          rgba(255, 255, 255, 0.02)
+        );
+        box-shadow: var(--shadow);
+      }
+      .zoneTop {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .zoneName {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+      .timeBig {
+        margin-top: 7px;
+        font-size: 18px;
+        font-weight: 900;
+      }
+      .timeMeta {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      ul {
+        margin: 10px 0 0;
+        padding-left: 18px;
+      }
+      li {
+        margin: 4px 0;
+      }
+
+      /* Vivid combobox */
+      .combo {
+        position: relative;
+        width: 100%;
+      }
+      .comboInput {
+        width: 100%;
+        padding-right: 40px;
+        border-radius: 14px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07),
+          rgba(255, 255, 255, 0.05)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .comboIcon {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(
+          135deg,
+          rgba(122, 162, 255, 0.25),
+          rgba(102, 240, 211, 0.18)
+        );
+        pointer-events: none;
+      }
+      .comboList {
+        position: absolute;
+        z-index: 50;
+        left: 0;
+        right: 0;
+        margin-top: 8px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background:
+          radial-gradient(
+            900px 300px at 10% 0%,
+            rgba(122, 162, 255, 0.18),
+            transparent 70%
+          ),
+          radial-gradient(
+            900px 300px at 90% 0%,
+            rgba(102, 240, 211, 0.14),
+            transparent 70%
+          ),
+          rgba(10, 14, 33, 0.98);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        max-height: 290px;
+        overflow: auto;
+        padding: 6px;
+        display: none;
+      }
+      .comboList.open {
+        display: block;
+      }
+      .comboItem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .comboItem:hover,
+      .comboItem.active {
+        background: rgba(122, 162, 255, 0.14);
+        border-color: rgba(122, 162, 255, 0.25);
+      }
+      .comboLeft {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .comboTz {
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .comboRegion {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .comboRight {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.18);
+        font-size: 11px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      /* Drag styles */
+      .memberItem {
+        padding: 6px 8px;
+        margin: 4px 0;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        list-style-position: outside;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .dragHandle {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-weight: 900;
+        cursor: grab;
+        user-select: none;
+      }
+      .memberName {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .iconBtn {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-weight: 900;
+      }
+      .iconBtn:hover {
+        border-color: rgba(122, 162, 255, 0.35);
+        background: rgba(122, 162, 255, 0.1);
+      }
+
+      /* Trash */
+      .trashZone {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 18px;
+        border: 1px dashed rgba(255, 255, 255, 0.22);
+        background: rgba(255, 107, 107, 0.08);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+        user-select: none;
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          border-color 0.12s ease;
+      }
+      .trashLeft {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .trashTitle {
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+      .trashHint {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .trashIcon {
+        width: 42px;
+        height: 42px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 107, 107, 0.35);
+        background: rgba(255, 107, 107, 0.14);
+        font-size: 20px;
+      }
+      .trashZone.active {
+        border-color: rgba(255, 107, 107, 0.7);
+        background: rgba(255, 107, 107, 0.18);
+        transform: translateY(-1px);
+      }
+
+      /* Undo toast */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        z-index: 999;
+        min-width: min(720px, calc(100vw - 24px));
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(10, 14, 33, 0.92);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        padding: 12px 12px;
+        display: none;
+      }
+      .toast.open {
+        display: flex;
+      }
+      .toastRow {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toastMsg {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .toastActions {
+        display: flex;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+      .toastBtn {
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .toastBtn.primary {
+        background: linear-gradient(
+          135deg,
+          rgba(122, 162, 255, 0.28),
+          rgba(102, 240, 211, 0.18)
+        );
+        border-color: rgba(122, 162, 255, 0.42);
+      }
+
+      /* Modal */
+      .modalOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        z-index: 1000;
+      }
+      .modalOverlay.open {
+        display: flex;
+      }
+      .modal {
+        width: min(760px, 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background:
+          radial-gradient(
+            900px 400px at 15% 0%,
+            rgba(122, 162, 255, 0.18),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 400px at 85% 0%,
+            rgba(102, 240, 211, 0.14),
+            transparent 60%
+          ),
+          rgba(10, 14, 33, 0.98);
+        box-shadow: 0 35px 90px rgba(0, 0, 0, 0.65);
+        padding: 14px;
+      }
+      .modalTop {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .modalTitle {
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+      .modalClose {
+        width: 34px;
+        height: 34px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        color: var(--text);
+        font-weight: 900;
+      }
+      .modalBody {
+        margin-top: 8px;
+      }
+      .modalFooter {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .checkList {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.12);
+        padding: 10px;
+        max-height: 360px;
+        overflow: auto;
+      }
+      .checkRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+      }
+      .checkRow:hover {
+        background: rgba(122, 162, 255, 0.1);
+        border-color: rgba(122, 162, 255, 0.22);
+      }
+      .checkLeft {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .checkName {
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .checkMeta {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .twoCol {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 900px) {
+        .twoCol {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <h1>Cliniway Time Warp</h1>
+      <p class="subtitle">
+        Shortcuts:
+        <span class="mono">Enter</span> adds a member •
+        <span class="mono">Ctrl/Cmd+Z</span> undo •
+        <span class="mono">Ctrl/Cmd+Shift+C</span> copy schedule • Drag members
+        to reorder/move • Drop into Trash to delete (Undo available)
+      </p>
+
+      <!-- Trash drop zone -->
+      <div
+        class="trashZone"
+        id="trashZone"
+        title="Drag a member here to delete"
+      >
+        <div class="trashLeft">
+          <div class="trashTitle">🗑️ Trash</div>
+          <div class="trashHint" id="trashHint">
+            Drop a member here to delete them
+          </div>
+        </div>
+        <div class="trashIcon">🗑️</div>
+      </div>
+
+      <div style="height: 12px"></div>
+
+      <div class="row">
+        <!-- Meeting input + copy -->
+        <div class="card grow">
+          <h2>Meeting time input (GMT+8 / Asia/Taipei)</h2>
+
+          <div class="row" style="align-items: flex-end">
+            <div class="half">
+              <label for="meetingDate">Date</label>
+              <input id="meetingDate" type="date" />
+              <div class="small" style="margin-top: 6px">
+                Display format on cards:
+                <span class="mono">YYYY/MM/DD HH:mm (Mon.)</span>
+              </div>
+            </div>
+            <div class="half">
+              <label for="meetingTime">Time (24-hour)</label>
+              <input id="meetingTime" type="time" step="60" />
+            </div>
+            <div class="half">
+              <button
+                class="primary"
+                id="setNowBtn"
+                title="Set to current time in Asia/Taipei"
+              >
+                Set to now
+              </button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 10px">
+            <button
+              class="primary"
+              id="copyScheduleBtn"
+              title="Copy schedule for current preset (Ctrl/Cmd+Shift+C)"
+            >
+              Copy schedule
+            </button>
+            <button
+              class="ghost"
+              id="copySchedulePreviewBtn"
+              title="Open preview modal (and copy manually if clipboard is blocked)"
+            >
+              Preview
+            </button>
+          </div>
+
+          <div class="footer">
+            Input is interpreted as
+            <span class="mono">Asia/Taipei</span> (GMT+8). Copy output is based
+            on the selected preset only.
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="card half">
+          <h2>Meeting presets (who is in this meeting)</h2>
+
+          <label>Preset</label>
+          <div class="combo" id="presetCombo"></div>
+
+          <div class="row" style="margin-top: 10px">
+            <button class="primary" id="newPresetBtn">New preset</button>
+            <button class="ghost" id="managePresetBtn">Manage members</button>
+            <button class="ghost" id="renamePresetBtn">Rename</button>
+            <button class="danger" id="deletePresetBtn">Delete</button>
+          </div>
+
+          <div class="hint">
+            New presets start empty. Add members via “Manage members”.
+          </div>
+        </div>
+
+        <!-- Time zones -->
+        <div class="card half">
+          <h2>Add time zones (vivid + searchable)</h2>
+          <label>Search a time zone (type to filter)</label>
+          <div class="combo" id="tzCombo"></div>
+
+          <div class="row" style="margin-top: 10px">
+            <button class="primary" id="addZoneBtn">Add zone</button>
+            <button
+              id="resetBtn"
+              class="danger"
+              title="Reset zones + meeting time (members/presets stay)"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="hint">
+            Example queries: <span class="mono">taipei</span>,
+            <span class="mono">new york</span>,
+            <span class="mono">london</span>, <span class="mono">utc</span>
+          </div>
+        </div>
+
+        <!-- Member directory -->
+        <div class="card grow">
+          <h2>Member directory (time zones rarely change)</h2>
+
+          <div class="twoCol">
+            <div>
+              <label for="memberName">Member name</label>
+              <input id="memberName" placeholder="e.g. William" />
+            </div>
+            <div>
+              <label>Member time zone</label>
+              <div class="combo" id="memberCombo"></div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 10px; align-items: center">
+            <button class="primary" id="addMemberBtn">Add member</button>
+
+            <button
+              class="ghost"
+              id="importMemoryBtn"
+              title="Paste free text to import members + presets"
+            >
+              Import
+            </button>
+
+            <button
+              class="ghost"
+              id="exportMemoryBtn"
+              title="Export all members + their presets to text"
+            >
+              Export
+            </button>
+
+            <label
+              style="display: flex; align-items: center; gap: 8px; margin: 0"
+            >
+              <input type="checkbox" id="alsoAddToPreset" checked />
+              <span class="small"
+                >Also add to active preset (if not “All members”)</span
+              >
+            </label>
+
+            <button
+              id="clearMembersBtn"
+              class="danger"
+              title="Remove all members (directory + presets will be cleaned)"
+            >
+              Clear members
+            </button>
+          </div>
+
+          <div class="small" style="margin-top: 10px">
+            Tip: cursor in Member name → press
+            <span class="mono">Enter</span> to add. Edit a member via the ✎ icon
+            on their row.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" id="zonesGrid"></div>
+
+      <div class="footer">
+        Data persists via localStorage. Clipboard copy may be blocked on
+        <span class="mono">file://</span>; use Preview as fallback.
+      </div>
+    </div>
+
+    <!-- Undo toast -->
+    <div class="toast" id="undoToast" role="status" aria-live="polite">
+      <div class="toastRow">
+        <div class="toastMsg" id="toastMsg">Deleted — Undo?</div>
+        <div class="toastActions">
+          <button class="toastBtn primary" id="undoBtn">Undo</button>
+          <button class="toastBtn" id="dismissBtn">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage preset modal -->
+    <div class="modalOverlay" id="presetModalOverlay" aria-hidden="true">
+      <div class="modal">
+        <div class="modalTop">
+          <div class="modalTitle" id="presetModalTitle">
+            Manage preset members
+          </div>
+          <button class="modalClose" id="presetModalClose" title="Close">
+            ×
+          </button>
+        </div>
+        <div class="modalBody">
+          <div class="small" style="margin-bottom: 10px">
+            Select who is in this meeting. Copy schedule exports only these
+            members.
+          </div>
+          <div class="checkList" id="presetMemberList"></div>
+        </div>
+        <div class="modalFooter">
+          <button class="ghost" id="presetSelectAllBtn">Select all</button>
+          <button class="ghost" id="presetClearAllBtn">Clear all</button>
+          <button class="primary" id="presetSaveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit member modal -->
+    <div class="modalOverlay" id="memberModalOverlay" aria-hidden="true">
+      <div class="modal">
+        <div class="modalTop">
+          <div class="modalTitle">Edit member</div>
+          <button class="modalClose" id="memberModalClose" title="Close">
+            ×
+          </button>
+        </div>
+        <div class="modalBody">
+          <label for="editMemberName">Name</label>
+          <input id="editMemberName" />
+          <label style="margin-top: 10px">Time zone</label>
+          <div class="combo" id="editMemberCombo"></div>
+        </div>
+        <div class="modalFooter">
+          <button class="danger" id="deleteMemberBtn">Delete member</button>
+          <button class="ghost" id="memberModalCancel">Cancel</button>
+          <button class="primary" id="memberModalSave">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copy preview modal -->
+    <div class="modalOverlay" id="copyModalOverlay" aria-hidden="true">
+      <div class="modal">
+        <div class="modalTop">
+          <div class="modalTitle">Copy preview</div>
+          <button class="modalClose" id="copyModalClose" title="Close">
+            ×
+          </button>
+        </div>
+        <div class="modalBody">
+          <div class="small" style="margin-bottom: 10px">
+            If clipboard copy is blocked, click inside, then press
+            <span class="mono">Ctrl/Cmd+C</span>.
+          </div>
+          <textarea
+            id="copyTextarea"
+            style="
+              width: 100%;
+              min-height: 260px;
+              resize: vertical;
+              border-radius: 14px;
+              padding: 10px;
+            "
+          ></textarea>
+        </div>
+        <div class="modalFooter">
+          <button class="ghost" id="copyModalSelectBtn">Select all</button>
+          <button class="primary" id="copyModalCopyBtn">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import memory modal -->
+    <div class="modalOverlay" id="importModalOverlay" aria-hidden="true">
+      <div class="modal">
+        <div class="modalTop">
+          <div class="modalTitle">Import memory (paste free text)</div>
+          <button class="modalClose" id="importModalClose" title="Close">
+            ×
+          </button>
+        </div>
+
+        <div class="modalBody">
+          <div class="small" style="margin-bottom: 10px; line-height: 1.6">
+            Format (one member per line):<br />
+            <span class="mono">Name/LOC/Preset1, Preset2, ...</span><br />
+            LOC supported: <span class="mono">TPE</span> → Asia/Taipei,
+            <span class="mono">LA</span> → America/Los_Angeles. (You can also
+            paste a valid IANA tz directly as LOC.)
+          </div>
+
+          <textarea
+            id="importTextarea"
+            style="
+              width: 100%;
+              min-height: 220px;
+              resize: vertical;
+              border-radius: 14px;
+              padding: 10px;
+            "
+            placeholder="Paste here..."
+          ></textarea>
+
+          <div
+            class="small"
+            id="importPreviewBox"
+            style="margin-top: 10px; white-space: pre-wrap"
+          ></div>
+        </div>
+
+        <div class="modalFooter">
+          <button class="ghost" id="importPreviewBtn">Preview</button>
+          <button class="primary" id="importApplyBtn">Import</button>
+          <button class="ghost" id="importCancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export memory modal -->
+    <div class="modalOverlay" id="exportModalOverlay" aria-hidden="true">
+      <div class="modal">
+        <div class="modalTop">
+          <div class="modalTitle">Export memory</div>
+          <button class="modalClose" id="exportModalClose" title="Close">
+            ×
+          </button>
+        </div>
+
+        <div class="modalBody">
+          <div class="small" style="margin-bottom: 10px; line-height: 1.6">
+            One member per line:
+            <span class="mono">Name/LOC/Preset1, Preset2, ...</span><br />
+            LOC uses <span class="mono">TPE</span> for Asia/Taipei and
+            <span class="mono">LA</span> for America/Los_Angeles; otherwise we
+            export IANA tz.
+          </div>
+
+          <textarea
+            id="exportTextarea"
+            style="
+              width: 100%;
+              min-height: 260px;
+              resize: vertical;
+              border-radius: 14px;
+              padding: 10px;
+            "
+            readonly
+          ></textarea>
+        </div>
+
+        <div class="modalFooter">
+          <button class="ghost" id="exportSelectBtn">Select all</button>
+          <button class="primary" id="exportCopyBtn">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // -----------------------
+      // Settings
+      // -----------------------
+      const STORAGE_KEY = "cliniway_timewarp_presets_v1";
+      const BASE_TZ = "Asia/Taipei"; // GMT+8 input reference
+      const HISTORY_LIMIT = 60;
+
+      const COMMON_TZS = [
+        "Asia/Taipei",
+        "Asia/Tokyo",
+        "Asia/Seoul",
+        "Asia/Shanghai",
+        "Asia/Hong_Kong",
+        "Asia/Singapore",
+        "Asia/Bangkok",
+        "Asia/Kolkata",
+        "Asia/Dubai",
+        "Europe/London",
+        "Europe/Paris",
+        "Europe/Berlin",
+        "Europe/Warsaw",
+        "Europe/Moscow",
+        "Africa/Johannesburg",
+        "America/New_York",
+        "America/Chicago",
+        "America/Denver",
+        "America/Los_Angeles",
+        "America/Toronto",
+        "America/Sao_Paulo",
+        "Australia/Sydney",
+        "Pacific/Auckland",
+        "UTC",
+      ];
+
+      // -----------------------
+      // Utilities
+      // -----------------------
+      function isValidTimeZone(tz) {
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: tz }).format(new Date());
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      function tzRegionLabel(tz) {
+        const parts = tz.split("/");
+        if (parts.length === 1) return parts[0];
+        const region = parts[0];
+        const city = parts.slice(1).join("/").replaceAll("_", " ");
+        return `${region} • ${city}`;
+      }
+      function getOffsetLabel(dateUtc, tz) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            timeZoneName: "shortOffset",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).formatToParts(dateUtc);
+          return parts.find((p) => p.type === "timeZoneName")?.value || "";
+        } catch {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            timeZoneName: "short",
+          }).formatToParts(dateUtc);
+          return parts.find((p) => p.type === "timeZoneName")?.value || "";
+        }
+      }
+
+      function openExportModal() {
+        exportTextarea.value = buildExportText();
+        exportModalOverlay.classList.add("open");
+        exportModalOverlay.setAttribute("aria-hidden", "false");
+        setTimeout(() => {
+          exportTextarea.focus();
+          exportTextarea.select();
+        }, 10);
+      }
+
+      function closeExportModal() {
+        exportModalOverlay.classList.remove("open");
+        exportModalOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      async function copyExportText() {
+        const text = exportTextarea.value || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast("Export copied ✅");
+            return;
+          }
+        } catch {}
+        // Fallback: at least select it
+        exportTextarea.focus();
+        exportTextarea.select();
+        showToast("Clipboard blocked — selected text (Ctrl/Cmd+C) ✅");
+      }
+
+      // Convert "BASE_TZ date+time" to a UTC Date object
+      function getUtcDateFromBaseInput(dateStr, timeStr) {
+        if (!dateStr || !timeStr) return null;
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const [hh, mm] = timeStr.split(":").map(Number);
+
+        const naiveUtc = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
+
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: BASE_TZ,
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).formatToParts(naiveUtc);
+
+        const get = (type) => Number(parts.find((p) => p.type === type)?.value);
+        const baseY = get("year"),
+          baseM = get("month"),
+          baseD = get("day"),
+          baseH = get("hour"),
+          baseMin = get("minute");
+
+        const baseAsUtc = Date.UTC(baseY, baseM - 1, baseD, baseH, baseMin, 0);
+        const desiredAsUtc = Date.UTC(y, m - 1, d, hh, mm, 0);
+
+        const deltaMs = baseAsUtc - desiredAsUtc;
+        return new Date(naiveUtc.getTime() - deltaMs);
+      }
+
+      // Display format: YYYY/MM/DD HH:mm (Mon.)
+      function formatInTimeZone(dateUtc, tz) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          weekday: "short",
+        }).formatToParts(dateUtc);
+
+        const get = (type) => parts.find((p) => p.type === type)?.value || "";
+        const yyyy = get("year");
+        const mm = get("month");
+        const dd = get("day");
+        const HH = get("hour");
+        const Min = get("minute");
+        const wdRaw = get("weekday");
+        const wd = wdRaw ? `${wdRaw}.` : "";
+        return `${yyyy}/${mm}/${dd} ${HH}:${Min} (${wd})`;
+      }
+
+      // Sort key for a given UTC time rendered in tz: YYYYMMDDHHmm (lex-sort)
+      function localSortKey(dateUtc, tz) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(dateUtc);
+        const get = (t) => parts.find((p) => p.type === t)?.value || "";
+        return `${get("year")}${get("month")}${get("day")}${get("hour")}${get("minute")}`;
+      }
+
+      function makeId() {
+        if (typeof crypto !== "undefined" && crypto.randomUUID)
+          return crypto.randomUUID();
+        return (
+          "id_" +
+          Math.random().toString(16).slice(2) +
+          "_" +
+          Date.now().toString(16)
+        );
+      }
+
+      function structuredCloneSafe(x) {
+        try {
+          return structuredClone(x);
+        } catch {
+          return JSON.parse(JSON.stringify(x));
+        }
+      }
+
+      // -----------------------
+      // State / Storage
+      // -----------------------
+      const defaultState = {
+        zones: ["Asia/Taipei", "America/New_York", "America/Los_Angeles"],
+        members: [], // directory: {id,name,tz,order}
+        presets: [], // {id,name,memberIds:[]}
+        activePresetId: null, // null = "All members"
+        meetingDate: "",
+        meetingTime: "",
+      };
+
+
+      // Used to detect first-run (no localStorage yet) so we can auto-seed.
+      const hadStoredState = localStorage.getItem(STORAGE_KEY) !== null;
+
+      function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredCloneSafe(defaultState);
+        try {
+          const s = JSON.parse(raw);
+
+          if (!Array.isArray(s.zones))
+            s.zones = structuredCloneSafe(defaultState.zones);
+          if (!Array.isArray(s.members)) s.members = [];
+          if (!Array.isArray(s.presets)) s.presets = [];
+          if (!("activePresetId" in s)) s.activePresetId = null;
+          if (typeof s.meetingDate !== "string") s.meetingDate = "";
+          if (typeof s.meetingTime !== "string") s.meetingTime = "";
+
+          s.zones = s.zones.filter(isValidTimeZone);
+          s.members = s.members
+            .filter(
+              (m) => m && typeof m.name === "string" && isValidTimeZone(m.tz),
+            )
+            .map((m) => ({
+              id: m.id || makeId(),
+              name: m.name,
+              tz: m.tz,
+              order: typeof m.order === "number" ? m.order : 0,
+            }));
+
+          s.presets = s.presets
+            .filter(
+              (p) =>
+                p && typeof p.name === "string" && Array.isArray(p.memberIds),
+            )
+            .map((p) => ({
+              id: p.id || makeId(),
+              name: p.name,
+              memberIds: p.memberIds.filter((id) => typeof id === "string"),
+            }));
+
+          if (s.zones.length === 0)
+            s.zones = structuredCloneSafe(defaultState.zones);
+
+          if (
+            s.activePresetId &&
+            !s.presets.some((p) => p.id === s.activePresetId)
+          ) {
+            s.activePresetId = null;
+          }
+
+          const memberIdSet = new Set(s.members.map((m) => m.id));
+          for (const p of s.presets) {
+            p.memberIds = p.memberIds.filter((id) => memberIdSet.has(id));
+          }
+
+          return s;
+        } catch {
+          return structuredCloneSafe(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // -----------------------
+      // Global Undo (snapshot history)
+      // -----------------------
+      const historyStack = [];
+      let isRestoring = false;
+
+      function snapshotState() {
+        return structuredCloneSafe(state);
+      }
+      function pushHistory(reason) {
+        if (isRestoring) return;
+        historyStack.push({
+          ts: Date.now(),
+          reason: reason || "action",
+          snapshot: snapshotState(),
+        });
+        if (historyStack.length > HISTORY_LIMIT) historyStack.shift();
+      }
+      function undoHistory() {
+        const last = historyStack.pop();
+        if (!last) return;
+        isRestoring = true;
+        state = last.snapshot;
+        normalizeMemberOrder();
+        saveState();
+        renderAll();
+        isRestoring = false;
+      }
+
+      // -----------------------
+      // Members: ordering / moves
+      // -----------------------
+      function normalizeMemberOrder() {
+        const byTz = new Map();
+        for (const m of state.members) {
+          if (!byTz.has(m.tz)) byTz.set(m.tz, []);
+          byTz.get(m.tz).push(m);
+        }
+        for (const [tz, arr] of byTz.entries()) {
+          arr.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          arr.forEach((m, idx) => (m.order = idx));
+        }
+      }
+
+      function moveMember(memberId, toTz, toIndex) {
+        const m = state.members.find((x) => x.id === memberId);
+        if (!m) return;
+
+        pushHistory("move member");
+
+        const fromTz = m.tz;
+        const fromList = state.members
+          .filter((x) => x.tz === fromTz && x.id !== memberId)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+        m.tz = toTz;
+
+        const toList = state.members
+          .filter((x) => x.tz === toTz && x.id !== memberId)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+        const idx = Math.max(0, Math.min(toIndex, toList.length));
+        toList.splice(idx, 0, m);
+
+        fromList.forEach((x, i) => (x.order = i));
+        toList.forEach((x, i) => (x.order = i));
+
+        normalizeMemberOrder();
+        saveState();
+        renderZones();
+      }
+
+      function reorderWithinTz(memberId, tz, toIndex) {
+        const list = state.members
+          .filter((m) => m.tz === tz)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const fromIndex = list.findIndex((x) => x.id === memberId);
+        if (fromIndex < 0) return;
+
+        pushHistory("reorder member");
+
+        const [m] = list.splice(fromIndex, 1);
+        const idx = Math.max(0, Math.min(toIndex, list.length));
+        list.splice(idx, 0, m);
+
+        list.forEach((x, i) => (x.order = i));
+
+        normalizeMemberOrder();
+        saveState();
+        renderZones();
+      }
+
+      // -----------------------
+      // Presets
+      // -----------------------
+      function getActivePreset() {
+        if (!state.activePresetId) return null;
+        return state.presets.find((p) => p.id === state.activePresetId) || null;
+      }
+      function getActiveMemberIdSet() {
+        const p = getActivePreset();
+        if (!p) return new Set(state.members.map((m) => m.id));
+        return new Set(p.memberIds);
+      }
+      function getActiveMembers() {
+        const set = getActiveMemberIdSet();
+        return state.members.filter((m) => set.has(m.id));
+      }
+
+      function setActivePreset(idOrNull) {
+        pushHistory("change preset");
+        state.activePresetId = idOrNull || null;
+        saveState();
+        renderAll();
+      }
+
+      function addPreset() {
+        const name = prompt("Preset name (e.g. Curriculum team):", "");
+        if (!name) return;
+        pushHistory("new preset");
+        const p = { id: makeId(), name: name.trim(), memberIds: [] }; // starts empty
+        state.presets.push(p);
+        state.activePresetId = p.id;
+        saveState();
+        renderAll();
+      }
+
+      function renamePreset() {
+        const p = getActivePreset();
+        if (!p) return alert("Select a preset first (not “All members”).");
+        const name = prompt("Rename preset:", p.name);
+        if (!name) return;
+        pushHistory("rename preset");
+        p.name = name.trim();
+        saveState();
+        renderPresetSelect();
+      }
+
+      function deletePreset() {
+        const p = getActivePreset();
+        if (!p) return alert("Select a preset first (not “All members”).");
+        if (!confirm(`Delete preset "${p.name}"?`)) return;
+        pushHistory("delete preset");
+        state.presets = state.presets.filter((x) => x.id !== p.id);
+        state.activePresetId = null;
+        saveState();
+        renderAll();
+      }
+
+      // -----------------------
+      // Import memory (free text)
+      // -----------------------
+      const LOC_TO_TZ = {
+        TPE: "Asia/Taipei",
+        TAIPEI: "Asia/Taipei",
+        LA: "America/Los_Angeles",
+        LOSANGELES: "America/Los_Angeles",
+        LOS_ANGELES: "America/Los_Angeles",
+      };
+
+      function normalizeLocToTz(locRaw) {
+        const loc = (locRaw || "").trim();
+        if (!loc) return "";
+
+        // If user pasted a valid IANA tz directly, accept it.
+        if (isValidTimeZone(loc)) return loc;
+
+        const key = loc
+          .toUpperCase()
+          .replaceAll(" ", "")
+          .replaceAll("-", "")
+          .replaceAll(".", "");
+        const mapped = LOC_TO_TZ[key];
+        if (mapped && isValidTimeZone(mapped)) return mapped;
+
+        return ""; // unknown
+      }
+
+      function splitCsvPresets(s) {
+        if (!s) return [];
+        return s
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean);
+      }
+
+      function parseImportText(text) {
+        const lines = (text || "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+
+        const result = {
+          ok: true,
+          members: [], // { name, tz, presets: [] }
+          warnings: [],
+          errors: [],
+        };
+
+        lines.forEach((line, idx) => {
+          // allow comments
+          if (line.startsWith("#") || line.startsWith("//")) return;
+
+          const parts = line.split("/").map((x) => x.trim());
+          if (parts.length < 2) {
+            result.errors.push(
+              `Line ${idx + 1}: missing "/" fields → "${line}"`,
+            );
+            return;
+          }
+
+          const name = parts[0] || "";
+          const loc = parts[1] || "";
+          const presetPart = parts.slice(2).join("/").trim(); // allow "/" inside future text safely
+
+          if (!name) {
+            result.errors.push(`Line ${idx + 1}: missing name → "${line}"`);
+            return;
+          }
+
+          const tz = normalizeLocToTz(loc);
+          if (!tz) {
+            result.errors.push(
+              `Line ${idx + 1}: unknown LOC/timezone "${loc}" → "${line}"`,
+            );
+            return;
+          }
+
+          const presets = splitCsvPresets(presetPart);
+
+          result.members.push({ name, tz, presets });
+        });
+
+        // Deduplicate within import batch by name (case-insensitive); last wins
+        const byName = new Map();
+        for (const m of result.members) {
+          byName.set(m.name.trim().toLowerCase(), m);
+        }
+        result.members = [...byName.values()];
+
+        if (result.errors.length) result.ok = false;
+        return result;
+      }
+
+      function previewImportText(text) {
+        const parsed = parseImportText(text);
+
+        if (!text.trim()) {
+          return {
+            ok: false,
+            preview: "Paste lines first.",
+            parsed,
+          };
+        }
+
+        const presetSet = new Set();
+        parsed.members.forEach((m) =>
+          m.presets.forEach((p) => presetSet.add(p)),
+        );
+
+        const lines = [];
+        lines.push(`Detected members: ${parsed.members.length}`);
+        lines.push(`Detected presets: ${presetSet.size}`);
+        if (presetSet.size) {
+          lines.push(
+            `Presets: ${[...presetSet].sort((a, b) => a.localeCompare(b)).join(", ")}`,
+          );
+        }
+        if (parsed.errors.length) {
+          lines.push("");
+          lines.push("Errors:");
+          parsed.errors.slice(0, 12).forEach((e) => lines.push(`- ${e}`));
+          if (parsed.errors.length > 12)
+            lines.push(`- ...and ${parsed.errors.length - 12} more`);
+        }
+        if (parsed.warnings.length) {
+          lines.push("");
+          lines.push("Warnings:");
+          parsed.warnings.slice(0, 12).forEach((w) => lines.push(`- ${w}`));
+          if (parsed.warnings.length > 12)
+            lines.push(`- ...and ${parsed.warnings.length - 12} more`);
+        }
+
+        return {
+          ok: parsed.ok,
+          preview: lines.join("\n"),
+          parsed,
+        };
+      }
+
+      function findMemberByNameCaseInsensitive(name) {
+        const key = name.trim().toLowerCase();
+        return (
+          state.members.find(
+            (m) => (m.name || "").trim().toLowerCase() === key,
+          ) || null
+        );
+      }
+
+      function getOrCreatePresetByName(presetName) {
+        const key = presetName.trim().toLowerCase();
+        let p =
+          state.presets.find(
+            (x) => (x.name || "").trim().toLowerCase() === key,
+          ) || null;
+        if (p) return p;
+
+        p = { id: makeId(), name: presetName.trim(), memberIds: [] };
+        state.presets.push(p);
+        return p;
+      }
+
+      function applyImport(parsed) {
+        if (!parsed?.ok)
+          return {
+            ok: false,
+            message: "Fix errors first (Preview will show them).",
+          };
+
+        pushHistory("import memory");
+
+        let createdMembers = 0;
+        let updatedMembers = 0;
+        let createdPresets = 0;
+        let addedLinks = 0;
+
+        const presetKeyBefore = new Set(
+          state.presets.map((p) => (p.name || "").trim().toLowerCase()),
+        );
+
+        for (const item of parsed.members) {
+          let member = findMemberByNameCaseInsensitive(item.name);
+
+          if (!member) {
+            const tzList = state.members
+              .filter((m) => m.tz === item.tz)
+              .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            member = {
+              id: makeId(),
+              name: item.name.trim(),
+              tz: item.tz,
+              order: tzList.length,
+            };
+            state.members.push(member);
+            createdMembers++;
+          } else {
+            if (member.tz !== item.tz) {
+              member.tz = item.tz;
+              const tzList = state.members
+                .filter((m) => m.tz === item.tz && m.id !== member.id)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+              member.order = tzList.length;
+            }
+            member.name = item.name.trim();
+            updatedMembers++;
+          }
+
+          for (const presetName of item.presets) {
+            if (!presetName.trim()) continue;
+
+            const key = presetName.trim().toLowerCase();
+            const existedBefore = presetKeyBefore.has(key);
+
+            const p = getOrCreatePresetByName(presetName);
+            if (!existedBefore && !presetKeyBefore.has(key)) {
+              createdPresets++;
+              presetKeyBefore.add(key);
+            }
+
+            if (!p.memberIds.includes(member.id)) {
+              p.memberIds.push(member.id);
+              addedLinks++;
+            }
+          }
+        }
+
+        const memberIdSet = new Set(state.members.map((m) => m.id));
+        for (const p of state.presets) {
+          p.memberIds = p.memberIds.filter((id) => memberIdSet.has(id));
+        }
+
+        // Add imported tzs into zones list for better UX
+        const tzInMembers = new Set(state.members.map((m) => m.tz));
+        for (const tz of tzInMembers) {
+          if (isValidTimeZone(tz) && !state.zones.includes(tz)) {
+            state.zones.push(tz);
+          }
+        }
+        state.zones = state.zones.filter(isValidTimeZone);
+        state.zones.sort((a, b) => a.localeCompare(b));
+
+        normalizeMemberOrder();
+        saveState();
+        renderAll();
+
+        return {
+          ok: true,
+          message: `Import done ✅  Members: +${createdMembers}, updated ${updatedMembers}.  Presets: +${createdPresets}.  Links added: ${addedLinks}.`,
+        };
+      }
+
+      
+
+      // -----------------------
+      // Auto-seed from repo file (GitHub Pages)
+      // -----------------------
+      async function autoSeedFromFileIfNeeded() {
+        // Only seed on true first-run. If user already has data, never override.
+        if (hadStoredState) return { ok: true, seeded: false };
+
+        try {
+          const resp = await fetch("seed-members.txt", { cache: "no-cache" });
+          if (!resp.ok) {
+            return {
+              ok: false,
+              seeded: false,
+              message: `Seed file not found (seed-members.txt). Status: ${resp.status}`,
+            };
+          }
+
+          const text = await resp.text();
+          const { parsed, ok, preview } = previewImportText(text);
+          if (!ok) {
+            return {
+              ok: false,
+              seeded: false,
+              message: `Seed file has import errors. Preview:\n${preview}`,
+            };
+          }
+
+          // Avoid polluting undo history on first-run seeding.
+          isRestoring = true;
+          const res = applyImport(parsed);
+          isRestoring = false;
+
+          if (!res?.ok) {
+            return {
+              ok: false,
+              seeded: false,
+              message: res?.message || "Seed import failed.",
+            };
+          }
+
+          return { ok: true, seeded: true, message: res.message };
+        } catch (err) {
+          return {
+            ok: false,
+            seeded: false,
+            message: `Seed import failed: ${err?.message || String(err)}`,
+          };
+        }
+      }
+
+function openImportModal() {
+        importPreviewBox.textContent = "Tip: Click Preview first to validate.";
+        importTextarea.value = "";
+        importModalOverlay.classList.add("open");
+        importModalOverlay.setAttribute("aria-hidden", "false");
+        setTimeout(() => importTextarea.focus(), 10);
+      }
+
+      function closeImportModal() {
+        importModalOverlay.classList.remove("open");
+        importModalOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      function tzToLoc(tz) {
+        if (tz === "Asia/Taipei") return "TPE";
+        if (tz === "America/Los_Angeles") return "LA";
+        return tz; // fallback: export raw IANA tz
+      }
+
+      function buildExportText() {
+        // For each member, list all presets they belong to
+        const memberToPresets = new Map(); // memberId -> [presetName]
+        for (const m of state.members) {
+          memberToPresets.set(m.id, []);
+        }
+        for (const p of state.presets) {
+          for (const id of p.memberIds) {
+            if (memberToPresets.has(id)) memberToPresets.get(id).push(p.name);
+          }
+        }
+
+        // Sort members by name for stable output
+        const membersSorted = [...state.members].sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+
+        const lines = membersSorted.map((m) => {
+          const loc = tzToLoc(m.tz);
+          const presets = (memberToPresets.get(m.id) || [])
+            .slice()
+            .sort((a, b) => a.localeCompare(b));
+
+          // Output format: Name/LOC/P1, P2
+          // (If no presets, still keep trailing "/" cleanly)
+          return presets.length
+            ? `${m.name}/${loc}/${presets.join(", ")}`
+            : `${m.name}/${loc}/`;
+        });
+
+        return lines.join("\n");
+      }
+
+      // -----------------------
+      // Vivid Combobox: Time Zones
+      // -----------------------
+      function createTimeZoneCombo({
+        mountEl,
+        getOptions,
+        onSelect,
+        placeholder,
+      }) {
+        let options = [];
+        let filtered = [];
+        let isOpen = false;
+        let activeIndex = -1;
+
+        const root = document.createElement("div");
+        root.className = "combo";
+
+        const input = document.createElement("input");
+        input.className = "comboInput";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = placeholder || "Search time zones…";
+
+        const icon = document.createElement("div");
+        icon.className = "comboIcon";
+        icon.innerHTML = "⌄";
+
+        const list = document.createElement("div");
+        list.className = "comboList";
+
+        root.appendChild(input);
+        root.appendChild(icon);
+        root.appendChild(list);
+        mountEl.appendChild(root);
+
+        const refreshOptions = () => {
+          options = getOptions()
+            .filter(isValidTimeZone)
+            .map((tz) => ({ tz, label: tzRegionLabel(tz) }));
+        };
+
+        const scoreMatch = (needle, item) => {
+          needle = needle.trim().toLowerCase();
+          if (!needle) return 1;
+          const tzLower = item.tz.toLowerCase();
+          const labelLower = item.label.toLowerCase();
+          let score = 0;
+          if (tzLower.includes(needle)) score += 5;
+          if (labelLower.includes(needle)) score += 3;
+          const normalizedNeedle = needle.replaceAll(" ", "_");
+          if (tzLower.includes(normalizedNeedle)) score += 2;
+          return score;
+        };
+
+        const renderList = () => {
+          list.innerHTML = "";
+          const needle = input.value.trim();
+          filtered = options
+            .map((o) => ({ ...o, _score: scoreMatch(needle, o) }))
+            .filter((o) => (needle ? o._score > 0 : true))
+            .sort((a, b) => b._score - a._score || a.tz.localeCompare(b.tz))
+            .slice(0, 60);
+
+          activeIndex = filtered.length ? 0 : -1;
+
+          if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "comboItem";
+            empty.style.cursor = "default";
+            empty.innerHTML = `<div class="comboLeft"><div class="comboTz">No matches</div><div class="comboRegion">Try another keyword (e.g. "tokyo")</div></div>`;
+            list.appendChild(empty);
+            return;
+          }
+
+          const nowUtc = new Date();
+          filtered.forEach((item, idx) => {
+            const row = document.createElement("div");
+            row.className =
+              "comboItem" + (idx === activeIndex ? " active" : "");
+            row.dataset.idx = String(idx);
+
+            const left = document.createElement("div");
+            left.className = "comboLeft";
+            left.innerHTML = `
+          <div class="comboTz">${item.tz}</div>
+          <div class="comboRegion">${item.label}</div>
+        `;
+
+            const right = document.createElement("div");
+            right.className = "comboRight";
+            const offset = getOffsetLabel(nowUtc, item.tz);
+            right.innerHTML = `<span class="badge">${offset || "—"}</span>`;
+
+            row.appendChild(left);
+            row.appendChild(right);
+
+            row.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              choose(idx);
+            });
+
+            list.appendChild(row);
+          });
+        };
+
+        const open = () => {
+          if (isOpen) return;
+          isOpen = true;
+          list.classList.add("open");
+          refreshOptions();
+          renderList();
+        };
+        const close = () => {
+          isOpen = false;
+          list.classList.remove("open");
+        };
+        const choose = (idx) => {
+          const picked = filtered[idx];
+          if (!picked) return;
+          input.value = picked.tz;
+          close();
+          onSelect?.(picked.tz);
+        };
+        const setValue = (tz) => {
+          input.value = tz || "";
+        };
+        const getValue = () => input.value.trim();
+
+        input.addEventListener("focus", open);
+        input.addEventListener("input", () => {
+          if (!isOpen) open();
+          renderList();
+        });
+        input.addEventListener("keydown", (e) => {
+          if (!isOpen && (e.key === "ArrowDown" || e.key === "Enter")) open();
+          if (e.key === "ArrowDown") {
+            if (!filtered.length) return;
+            activeIndex = Math.min(activeIndex + 1, filtered.length - 1);
+            syncActive();
+            e.preventDefault();
+          } else if (e.key === "ArrowUp") {
+            if (!filtered.length) return;
+            activeIndex = Math.max(activeIndex - 1, 0);
+            syncActive();
+            e.preventDefault();
+          } else if (e.key === "Enter") {
+            if (activeIndex >= 0) choose(activeIndex);
+            e.preventDefault();
+          } else if (e.key === "Escape") {
+            close();
+            e.preventDefault();
+          }
+        });
+
+        const syncActive = () => {
+          Array.from(list.querySelectorAll(".comboItem")).forEach((el) => {
+            const idx = Number(el.dataset.idx);
+            el.classList.toggle("active", idx === activeIndex);
+          });
+          const active = list.querySelector(
+            `.comboItem[data-idx="${activeIndex}"]`,
+          );
+          if (active) active.scrollIntoView({ block: "nearest" });
+        };
+
+        document.addEventListener("mousedown", (e) => {
+          if (!root.contains(e.target)) close();
+        });
+
+        return { setValue, getValue, inputEl: input };
+      }
+
+      // -----------------------
+      // Vivid Combobox: Presets (same style classes)
+      // -----------------------
+      function createPresetCombo({
+        mountEl,
+        getOptions,
+        onSelect,
+        placeholder,
+      }) {
+        let options = [];
+        let filtered = [];
+        let isOpen = false;
+        let activeIndex = -1;
+
+        const root = document.createElement("div");
+        root.className = "combo";
+
+        const input = document.createElement("input");
+        input.className = "comboInput";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = placeholder || "Pick a preset…";
+
+        const icon = document.createElement("div");
+        icon.className = "comboIcon";
+        icon.innerHTML = "⌄";
+
+        const list = document.createElement("div");
+        list.className = "comboList";
+
+        root.appendChild(input);
+        root.appendChild(icon);
+        root.appendChild(list);
+        mountEl.appendChild(root);
+
+        const refreshOptions = () => {
+          options = getOptions() || [];
+        };
+
+        const scoreMatch = (needle, item) => {
+          needle = needle.trim().toLowerCase();
+          if (!needle) return 1;
+
+          const t = (item.title || "").toLowerCase();
+          const s = (item.subtitle || "").toLowerCase();
+          let score = 0;
+          if (t.includes(needle)) score += 6;
+          if (s.includes(needle)) score += 2;
+          return score;
+        };
+
+        const renderList = () => {
+          list.innerHTML = "";
+          const needle = input.value.trim();
+
+          filtered = options
+            .map((o) => ({ ...o, _score: scoreMatch(needle, o) }))
+            .filter((o) => (needle ? o._score > 0 : true))
+            .sort(
+              (a, b) =>
+                b._score - a._score ||
+                (a.title || "").localeCompare(b.title || ""),
+            )
+            .slice(0, 60);
+
+          activeIndex = filtered.length ? 0 : -1;
+
+          if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "comboItem";
+            empty.style.cursor = "default";
+            empty.innerHTML = `
+          <div class="comboLeft">
+            <div class="comboTz">No matches</div>
+            <div class="comboRegion">Try another keyword (e.g. "all", "curriculum")</div>
+          </div>
+        `;
+            list.appendChild(empty);
+            return;
+          }
+
+          filtered.forEach((item, idx) => {
+            const row = document.createElement("div");
+            row.className =
+              "comboItem" + (idx === activeIndex ? " active" : "");
+            row.dataset.idx = String(idx);
+
+            const left = document.createElement("div");
+            left.className = "comboLeft";
+            left.innerHTML = `
+          <div class="comboTz">${item.title}</div>
+          <div class="comboRegion">${item.subtitle || ""}</div>
+        `;
+
+            const right = document.createElement("div");
+            right.className = "comboRight";
+            right.innerHTML = `<span class="badge">${item.badge ?? ""}</span>`;
+
+            row.appendChild(left);
+            row.appendChild(right);
+
+            row.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              choose(idx);
+            });
+
+            list.appendChild(row);
+          });
+        };
+
+        const open = () => {
+          if (isOpen) return;
+          isOpen = true;
+          list.classList.add("open");
+          refreshOptions();
+          renderList();
+        };
+
+        const close = () => {
+          isOpen = false;
+          list.classList.remove("open");
+        };
+
+        const choose = (idx) => {
+          const picked = filtered[idx];
+          if (!picked) return;
+          input.value = picked.title; // show name
+          close();
+          onSelect?.(picked.id);
+        };
+
+        const setValueById = (id) => {
+          refreshOptions();
+          const found = options.find((o) => o.id === (id || ""));
+          input.value = found ? found.title : "All members (no preset)";
+        };
+
+        input.addEventListener("focus", open);
+        input.addEventListener("input", () => {
+          if (!isOpen) open();
+          renderList();
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (!isOpen && (e.key === "ArrowDown" || e.key === "Enter")) open();
+
+          if (e.key === "ArrowDown") {
+            if (!filtered.length) return;
+            activeIndex = Math.min(activeIndex + 1, filtered.length - 1);
+            syncActive();
+            e.preventDefault();
+          } else if (e.key === "ArrowUp") {
+            if (!filtered.length) return;
+            activeIndex = Math.max(activeIndex - 1, 0);
+            syncActive();
+            e.preventDefault();
+          } else if (e.key === "Enter") {
+            if (activeIndex >= 0) choose(activeIndex);
+            e.preventDefault();
+          } else if (e.key === "Escape") {
+            close();
+            e.preventDefault();
+          }
+        });
+
+        const syncActive = () => {
+          Array.from(list.querySelectorAll(".comboItem")).forEach((el) => {
+            const idx = Number(el.dataset.idx);
+            el.classList.toggle("active", idx === activeIndex);
+          });
+          const active = list.querySelector(
+            `.comboItem[data-idx="${activeIndex}"]`,
+          );
+          if (active) active.scrollIntoView({ block: "nearest" });
+        };
+
+        document.addEventListener("mousedown", (e) => {
+          if (!root.contains(e.target)) close();
+        });
+
+        return {
+          setValueById,
+          inputEl: input,
+        };
+      }
+
+      // -----------------------
+      // Undo toast + Trash
+      // -----------------------
+      let lastDeleted = null;
+      let toastTimer = null;
+
+      function showToast(message) {
+        const toast = document.getElementById("undoToast");
+        const msg = document.getElementById("toastMsg");
+        msg.textContent = message;
+        toast.classList.add("open");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => hideToast(), 6000);
+      }
+      function hideToast() {
+        const toast = document.getElementById("undoToast");
+        toast.classList.remove("open");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+
+      function undoDeleteToastOnly() {
+        if (!lastDeleted) return;
+        pushHistory("undo trash delete");
+        const { member, prevTz, prevIndex } = lastDeleted;
+        member.tz = prevTz;
+
+        state.members.push(member);
+        normalizeMemberOrder();
+
+        const list = state.members
+          .filter((m) => m.tz === prevTz)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const idx = Math.max(0, Math.min(prevIndex, list.length - 1));
+        const movedIndex = list.findIndex((x) => x.id === member.id);
+        if (movedIndex >= 0) {
+          const [mv] = list.splice(movedIndex, 1);
+          list.splice(idx, 0, mv);
+          list.forEach((m, i) => (m.order = i));
+        }
+
+        saveState();
+        renderAll();
+
+        lastDeleted = null;
+        hideToast();
+      }
+
+      function setupUndoToast() {
+        document
+          .getElementById("undoBtn")
+          ?.addEventListener("click", undoDeleteToastOnly);
+        document.getElementById("dismissBtn")?.addEventListener("click", () => {
+          lastDeleted = null;
+          hideToast();
+        });
+      }
+
+      function deleteMemberByIdWithUndoToast(memberId) {
+        const member = state.members.find((m) => m.id === memberId);
+        if (!member) return;
+
+        pushHistory("delete member");
+
+        const prevTz = member.tz;
+        const list = state.members
+          .filter((m) => m.tz === prevTz)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const prevIndex = list.findIndex((m) => m.id === memberId);
+
+        state.members = state.members.filter((m) => m.id !== memberId);
+
+        for (const p of state.presets) {
+          p.memberIds = p.memberIds.filter((id) => id !== memberId);
+        }
+
+        normalizeMemberOrder();
+        saveState();
+        renderAll();
+
+        lastDeleted = {
+          member: { ...member },
+          prevTz,
+          prevIndex: prevIndex < 0 ? 0 : prevIndex,
+        };
+        showToast(`Deleted ${member.name} — Undo`);
+      }
+
+      function setupTrashDropZone() {
+        const trash = document.getElementById("trashZone");
+        const hint = document.getElementById("trashHint");
+        if (!trash || !hint) return;
+
+        const defaultHint = "Drop a member here to delete them";
+        const setActive = (on) => trash.classList.toggle("active", !!on);
+
+        const getDraggingMemberName = (e) => {
+          const memberId = e.dataTransfer?.getData("text/member-id");
+          if (!memberId) return null;
+          const m = state.members.find((x) => x.id === memberId);
+          return m ? m.name : null;
+        };
+
+        trash.addEventListener("dragenter", (e) => {
+          e.preventDefault();
+          setActive(true);
+          const name = getDraggingMemberName(e);
+          hint.textContent = name ? `Drop to delete ${name}` : defaultHint;
+        });
+        trash.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          setActive(true);
+          const name = getDraggingMemberName(e);
+          hint.textContent = name ? `Drop to delete ${name}` : defaultHint;
+        });
+        trash.addEventListener("dragleave", (e) => {
+          e.preventDefault();
+          setActive(false);
+          hint.textContent = defaultHint;
+        });
+        trash.addEventListener("drop", (e) => {
+          e.preventDefault();
+          setActive(false);
+          hint.textContent = defaultHint;
+          const memberId = e.dataTransfer.getData("text/member-id");
+          if (!memberId) return;
+          deleteMemberByIdWithUndoToast(memberId);
+        });
+      }
+
+      // -----------------------
+      // DOM references
+      // -----------------------
+      const meetingDateEl = document.getElementById("meetingDate");
+      const meetingTimeEl = document.getElementById("meetingTime");
+      const zonesGridEl = document.getElementById("zonesGrid");
+      const memberNameEl = document.getElementById("memberName");
+      const alsoAddToPresetEl = document.getElementById("alsoAddToPreset");
+
+      // Combobox mounts
+      const tzComboMount = document.getElementById("tzCombo");
+      const memberComboMount = document.getElementById("memberCombo");
+      const editMemberComboMount = document.getElementById("editMemberCombo");
+      const presetComboMount = document.getElementById("presetCombo");
+
+      // Modals
+      const presetModalOverlay = document.getElementById("presetModalOverlay");
+      const presetMemberListEl = document.getElementById("presetMemberList");
+      const presetModalTitleEl = document.getElementById("presetModalTitle");
+
+      const memberModalOverlay = document.getElementById("memberModalOverlay");
+      const editMemberNameEl = document.getElementById("editMemberName");
+
+      const copyModalOverlay = document.getElementById("copyModalOverlay");
+      const copyTextarea = document.getElementById("copyTextarea");
+
+      // Import modal
+      const importModalOverlay = document.getElementById("importModalOverlay");
+      const importTextarea = document.getElementById("importTextarea");
+      const importPreviewBox = document.getElementById("importPreviewBox");
+
+      // Export modal
+      const exportModalOverlay = document.getElementById("exportModalOverlay");
+      const exportTextarea = document.getElementById("exportTextarea");
+
+      // Combos
+      let selectedTzToAdd = "Asia/Taipei";
+      let selectedMemberTz = "Asia/Taipei";
+      let selectedEditMemberTz = "Asia/Taipei";
+      let selectedPresetId = state.activePresetId || ""; // "" = All members
+
+      const tzCombo = createTimeZoneCombo({
+        mountEl: tzComboMount,
+        getOptions: () => COMMON_TZS,
+        placeholder: "Search time zones… (e.g. new york, tokyo, london)",
+        onSelect: (tz) => {
+          selectedTzToAdd = tz;
+        },
+      });
+
+      const memberCombo = createTimeZoneCombo({
+        mountEl: memberComboMount,
+        getOptions: () => {
+          const combined = Array.from(new Set([...state.zones, ...COMMON_TZS]));
+          combined.sort((a, b) => a.localeCompare(b));
+          return combined;
+        },
+        placeholder: "Pick member time zone…",
+        onSelect: (tz) => {
+          selectedMemberTz = tz;
+        },
+      });
+
+      const editMemberCombo = createTimeZoneCombo({
+        mountEl: editMemberComboMount,
+        getOptions: () => {
+          const combined = Array.from(new Set([...state.zones, ...COMMON_TZS]));
+          combined.sort((a, b) => a.localeCompare(b));
+          return combined;
+        },
+        placeholder: "Edit time zone…",
+        onSelect: (tz) => {
+          selectedEditMemberTz = tz;
+        },
+      });
+
+      const presetCombo = createPresetCombo({
+        mountEl: presetComboMount,
+        getOptions: () => {
+          const opts = [
+            {
+              id: "",
+              title: "All members",
+              badge: `${state.members.length}`,
+            },
+          ];
+          const sorted = [...state.presets].sort((a, b) =>
+            a.name.localeCompare(b.name),
+          );
+          for (const p of sorted) {
+            opts.push({
+              id: p.id,
+              title: p.name,
+              badge: `${p.memberIds.length}`,
+            });
+          }
+          return opts;
+        },
+        placeholder: "Pick a preset… (type to search)",
+        onSelect: (id) => {
+          selectedPresetId = id || "";
+          setActivePreset(selectedPresetId || null);
+        },
+      });
+
+      // -----------------------
+      // Actions
+      // -----------------------
+      function setInputsFromState() {
+        meetingDateEl.value = state.meetingDate;
+        meetingTimeEl.value = state.meetingTime;
+      }
+
+      function addZoneAction() {
+        const tz = tzCombo.getValue();
+        if (!tz) return alert("Please select a time zone.");
+        if (!isValidTimeZone(tz))
+          return alert("That is not a valid IANA time zone.");
+        if (state.zones.includes(tz)) return;
+
+        pushHistory("add timezone");
+        state.zones.push(tz);
+        state.zones.sort((a, b) => a.localeCompare(b));
+        saveState();
+        renderAll();
+      }
+
+      function addMemberAction() {
+        const name = memberNameEl.value.trim();
+        const tz = memberCombo.getValue();
+        if (!name) return alert("Please enter a member name.");
+        if (!tz) return alert("Please select a member time zone.");
+        if (!isValidTimeZone(tz))
+          return alert("That is not a valid IANA time zone.");
+
+        pushHistory("add member");
+
+        const existingNames = new Set(
+          state.members.map((m) => m.name.toLowerCase()),
+        );
+        if (existingNames.has(name.toLowerCase())) {
+          if (
+            !confirm(
+              `A member named "${name}" already exists. Add another anyway?`,
+            )
+          )
+            return;
+        }
+
+        const tzList = state.members
+          .filter((m) => m.tz === tz)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const newMember = { id: makeId(), name, tz, order: tzList.length };
+        state.members.push(newMember);
+
+        const p = getActivePreset();
+        if (p && alsoAddToPresetEl.checked) {
+          if (!p.memberIds.includes(newMember.id))
+            p.memberIds.push(newMember.id);
+        }
+
+        memberNameEl.value = "";
+        normalizeMemberOrder();
+        saveState();
+        renderAll();
+        memberNameEl.focus();
+      }
+
+      function resetAction() {
+        if (
+          !confirm(
+            "Reset zones + meeting time to defaults? (Members & presets stay)",
+          )
+        )
+          return;
+        pushHistory("reset");
+        state.zones = structuredCloneSafe(defaultState.zones);
+        state.meetingDate = "";
+        state.meetingTime = "";
+        saveState();
+        setInputsFromState();
+        renderAll();
+      }
+
+      function setNowAction() {
+        pushHistory("set now");
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: BASE_TZ,
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).formatToParts(now);
+
+        const get = (t) => parts.find((p) => p.type === t)?.value;
+        const dateStr = `${get("year")}-${get("month")}-${get("day")}`;
+        const timeStr = `${get("hour")}:${get("minute")}`;
+
+        state.meetingDate = dateStr;
+        state.meetingTime = timeStr;
+        saveState();
+        setInputsFromState();
+        renderZones();
+      }
+
+      function clearMembersAction() {
+        if (
+          !confirm("Remove ALL members? (Directory + presets will be cleared)")
+        )
+          return;
+        pushHistory("clear members");
+        state.members = [];
+        for (const p of state.presets) p.memberIds = [];
+        normalizeMemberOrder();
+        saveState();
+        renderAll();
+      }
+
+      // -----------------------
+      // Preset modal
+      // -----------------------
+      let presetDraftSet = new Set();
+
+      function openPresetModal() {
+        const p = getActivePreset();
+        if (!p) return alert("Select a preset first (not “All members”).");
+
+        presetModalTitleEl.textContent = `Manage members — ${p.name}`;
+        presetDraftSet = new Set(p.memberIds);
+
+        renderPresetMemberChecklist();
+        presetModalOverlay.classList.add("open");
+        presetModalOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closePresetModal() {
+        presetModalOverlay.classList.remove("open");
+        presetModalOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      function renderPresetMemberChecklist() {
+        presetMemberListEl.innerHTML = "";
+        const all = [...state.members].sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+
+        if (all.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "small";
+          empty.textContent = "No members in directory yet. Add members first.";
+          presetMemberListEl.appendChild(empty);
+          return;
+        }
+
+        for (const m of all) {
+          const row = document.createElement("div");
+          row.className = "checkRow";
+
+          const left = document.createElement("div");
+          left.className = "checkLeft";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = presetDraftSet.has(m.id);
+          cb.addEventListener("change", () => {
+            if (cb.checked) presetDraftSet.add(m.id);
+            else presetDraftSet.delete(m.id);
+          });
+
+          const name = document.createElement("div");
+          name.style.minWidth = "0";
+          name.innerHTML = `
+        <div class="checkName">${m.name}</div>
+        <div class="checkMeta">${m.tz}</div>
+      `;
+
+          left.appendChild(cb);
+          left.appendChild(name);
+
+          const right = document.createElement("div");
+          right.className = "checkMeta";
+          right.textContent = m.tz.replaceAll("_", " ");
+
+          row.appendChild(left);
+          row.appendChild(right);
+          presetMemberListEl.appendChild(row);
+        }
+      }
+
+      function savePresetModal() {
+        const p = getActivePreset();
+        if (!p) return;
+        pushHistory("update preset roster");
+        p.memberIds = [...presetDraftSet];
+        saveState();
+        closePresetModal();
+        renderAll();
+      }
+
+      // -----------------------
+      // Edit member modal
+      // -----------------------
+      let editingMemberId = null;
+
+      function openMemberModal(memberId) {
+        const m = state.members.find((x) => x.id === memberId);
+        if (!m) return;
+
+        editingMemberId = memberId;
+        editMemberNameEl.value = m.name;
+        selectedEditMemberTz = m.tz;
+        editMemberCombo.setValue(m.tz);
+
+        memberModalOverlay.classList.add("open");
+        memberModalOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closeMemberModal() {
+        editingMemberId = null;
+        memberModalOverlay.classList.remove("open");
+        memberModalOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      function saveMemberModal() {
+        const m = state.members.find((x) => x.id === editingMemberId);
+        if (!m) return;
+
+        const newName = editMemberNameEl.value.trim();
+        const newTz = editMemberCombo.getValue();
+
+        if (!newName) return alert("Name cannot be empty.");
+        if (!newTz || !isValidTimeZone(newTz))
+          return alert("Invalid time zone.");
+
+        pushHistory("edit member");
+
+        m.name = newName;
+        if (m.tz !== newTz) {
+          m.tz = newTz;
+          const list = state.members
+            .filter((x) => x.tz === newTz && x.id !== m.id)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          m.order = list.length;
+          normalizeMemberOrder();
+        }
+
+        saveState();
+        closeMemberModal();
+        renderAll();
+      }
+
+      function deleteMemberModal() {
+        const m = state.members.find((x) => x.id === editingMemberId);
+        if (!m) return;
+        if (!confirm(`Delete member "${m.name}"?`)) return;
+        deleteMemberByIdWithUndoToast(m.id);
+        closeMemberModal();
+      }
+
+      // -----------------------
+      // Copy schedule
+      // -----------------------
+      function buildCopyText() {
+        const dateUtc = getUtcDateFromBaseInput(
+          state.meetingDate,
+          state.meetingTime,
+        );
+        if (!dateUtc)
+          return {
+            ok: false,
+            text: "",
+            error: "Please set meeting date + time first.",
+          };
+
+        const roster = getActiveMembers();
+        if (roster.length === 0) {
+          const p = getActivePreset();
+          const presetName = p ? p.name : "All members";
+          return {
+            ok: false,
+            text: "",
+            error: `No members in the selected roster (${presetName}). Use “Manage members” to add some.`,
+          };
+        }
+
+        const groups = new Map(); // timeStr -> { timeStr, key, names[] }
+        for (const m of roster) {
+          const timeStr = formatInTimeZone(dateUtc, m.tz);
+          const key = localSortKey(dateUtc, m.tz);
+          if (!groups.has(timeStr)) {
+            groups.set(timeStr, { timeStr, key, names: [] });
+          }
+          groups.get(timeStr).names.push(m.name);
+        }
+
+        const arr = [...groups.values()]
+          .map((g) => {
+            g.names.sort((a, b) => a.localeCompare(b));
+            return g;
+          })
+          .sort(
+            (a, b) =>
+              a.key.localeCompare(b.key) || a.timeStr.localeCompare(b.timeStr),
+          );
+
+        const lines = arr.map((g) => `${g.timeStr}: ${g.names.join(", ")}`);
+        return { ok: true, text: lines.join("\n"), error: "" };
+      }
+
+      async function copyToClipboardSmart(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast("Copied schedule to clipboard — paste it into Notion ✨");
+            return true;
+          }
+        } catch {
+          /* fall through */
+        }
+
+        openCopyModal(text, true);
+        showToast("Clipboard blocked — opened Preview (Ctrl/Cmd+C) ✅");
+        return false;
+      }
+
+      function copyScheduleAction() {
+        const { ok, text, error } = buildCopyText();
+        if (!ok) return alert(error);
+        copyToClipboardSmart(text);
+      }
+
+      function openCopyModal(text, autoSelect = false) {
+        copyTextarea.value = text || "";
+        copyModalOverlay.classList.add("open");
+        copyModalOverlay.setAttribute("aria-hidden", "false");
+        setTimeout(() => {
+          copyTextarea.focus();
+          if (autoSelect) copyTextarea.select();
+        }, 10);
+      }
+
+      function closeCopyModal() {
+        copyModalOverlay.classList.remove("open");
+        copyModalOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      // -----------------------
+      // Rendering
+      // -----------------------
+      function renderPresetSelect() {
+        selectedPresetId = state.activePresetId || "";
+        presetCombo.setValueById(selectedPresetId);
+      }
+
+      function renderZones() {
+        const dateUtc = getUtcDateFromBaseInput(
+          state.meetingDate,
+          state.meetingTime,
+        );
+        zonesGridEl.innerHTML = "";
+
+        const rosterSet = getActiveMemberIdSet();
+
+        for (const tz of state.zones) {
+          const card = document.createElement("div");
+          card.className = "zone";
+
+          const top = document.createElement("div");
+          top.className = "zoneTop";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "zoneName";
+          name.textContent = tz;
+          left.appendChild(name);
+
+          const meta = document.createElement("div");
+          meta.className = "timeMeta";
+          if (dateUtc) {
+            meta.innerHTML = `<span class="pill">${getOffsetLabel(dateUtc, tz)}</span>`;
+          } else {
+            meta.textContent = "Enter meeting date + time to compute.";
+          }
+          left.appendChild(meta);
+
+          const right = document.createElement("div");
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => {
+            pushHistory("delete timezone");
+            state.zones = state.zones.filter((z) => z !== tz);
+            saveState();
+            renderAll();
+          };
+          right.appendChild(delBtn);
+
+          top.appendChild(left);
+          top.appendChild(right);
+          card.appendChild(top);
+
+          const timeBig = document.createElement("div");
+          timeBig.className = "timeBig";
+          timeBig.textContent = dateUtc ? formatInTimeZone(dateUtc, tz) : "—";
+          card.appendChild(timeBig);
+
+          const list = state.members
+            .filter((m) => m.tz === tz && rosterSet.has(m.id))
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+          const membersTitle = document.createElement("div");
+          membersTitle.className = "timeMeta";
+          membersTitle.style.marginTop = "10px";
+          membersTitle.innerHTML = `<span class="pill">Members</span><span class="pill">${list.length}</span>`;
+          card.appendChild(membersTitle);
+
+          const dropArea = document.createElement("div");
+          dropArea.style.marginTop = "8px";
+          dropArea.style.border = "1px dashed rgba(255,255,255,.18)";
+          dropArea.style.borderRadius = "14px";
+          dropArea.style.padding = "10px";
+          dropArea.style.background = "rgba(0,0,0,.10)";
+          dropArea.dataset.tz = tz;
+
+          function setDropActive(active) {
+            dropArea.style.borderColor = active
+              ? "rgba(122,162,255,.55)"
+              : "rgba(255,255,255,.18)";
+            dropArea.style.background = active
+              ? "rgba(122,162,255,.10)"
+              : "rgba(0,0,0,.10)";
+          }
+
+          dropArea.addEventListener("dragenter", (e) => {
+            e.preventDefault();
+            setDropActive(true);
+          });
+          dropArea.addEventListener("dragleave", (e) => {
+            e.preventDefault();
+            setDropActive(false);
+          });
+          dropArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+          });
+          dropArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            setDropActive(false);
+
+            const memberId = e.dataTransfer.getData("text/member-id");
+            if (!memberId) return;
+            if (!rosterSet.has(memberId)) return;
+
+            const dragged = state.members.find((x) => x.id === memberId);
+            if (!dragged) return;
+
+            const toIndex = state.members
+              .filter((m) => m.tz === tz)
+              .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).length;
+            if (dragged.tz === tz) reorderWithinTz(memberId, tz, toIndex);
+            else moveMember(memberId, tz, toIndex);
+          });
+
+          if (list.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "small";
+            empty.textContent =
+              "No roster members in this time zone (for current preset).";
+            dropArea.appendChild(empty);
+          } else {
+            const ul = document.createElement("ul");
+            ul.style.margin = "0";
+            ul.style.paddingLeft = "18px";
+
+            list.forEach((m, idx) => {
+              const li = document.createElement("li");
+              li.className = "memberItem";
+              li.dataset.memberId = m.id;
+              li.dataset.tz = tz;
+              li.dataset.index = String(idx);
+
+              const handle = document.createElement("div");
+              handle.className = "dragHandle";
+              handle.textContent = "≡";
+              handle.title = "Drag to move/reorder";
+              handle.draggable = true;
+
+              const nm = document.createElement("div");
+              nm.className = "memberName";
+              nm.textContent = m.name;
+
+              const editBtn = document.createElement("button");
+              editBtn.className = "iconBtn";
+              editBtn.type = "button";
+              editBtn.title = "Edit member";
+              editBtn.textContent = "✎";
+              editBtn.onclick = () => openMemberModal(m.id);
+
+              li.appendChild(handle);
+              li.appendChild(nm);
+              li.appendChild(editBtn);
+
+              li.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                li.style.borderColor = "rgba(102,240,211,.55)";
+                li.style.background = "rgba(102,240,211,.08)";
+              });
+              li.addEventListener("dragleave", (e) => {
+                e.preventDefault();
+                li.style.borderColor = "rgba(255,255,255,.10)";
+                li.style.background = "rgba(255,255,255,.04)";
+              });
+              li.addEventListener("drop", (e) => {
+                e.preventDefault();
+                li.style.borderColor = "rgba(255,255,255,.10)";
+                li.style.background = "rgba(255,255,255,.04)";
+
+                const memberId = e.dataTransfer.getData("text/member-id");
+                if (!memberId) return;
+                if (!rosterSet.has(memberId)) return;
+
+                const targetIndex = Number(li.dataset.index);
+                const dragged = state.members.find((x) => x.id === memberId);
+                if (!dragged) return;
+
+                if (dragged.tz === tz)
+                  reorderWithinTz(memberId, tz, targetIndex);
+                else moveMember(memberId, tz, targetIndex);
+              });
+
+              handle.addEventListener("dragstart", (e) => {
+                e.dataTransfer.setData("text/member-id", m.id);
+                e.dataTransfer.effectAllowed = "move";
+                li.style.opacity = "0.6";
+              });
+              handle.addEventListener("dragend", () => {
+                li.style.opacity = "1";
+              });
+
+              ul.appendChild(li);
+            });
+
+            dropArea.appendChild(ul);
+
+            const clearBtn = document.createElement("button");
+            clearBtn.textContent = "Remove roster members in this zone";
+            clearBtn.className = "danger";
+            clearBtn.style.marginTop = "10px";
+            clearBtn.onclick = () => {
+              const p = getActivePreset();
+              if (!p)
+                return alert(
+                  "This action is for presets. Select a preset first.",
+                );
+              if (
+                !confirm(
+                  "Remove these members from the current preset (not deleting from directory)?",
+                )
+              )
+                return;
+
+              pushHistory("remove from preset by zone");
+              const idsToRemove = new Set(list.map((m) => m.id));
+              p.memberIds = p.memberIds.filter((id) => !idsToRemove.has(id));
+              saveState();
+              renderAll();
+            };
+            dropArea.appendChild(clearBtn);
+          }
+
+          card.appendChild(dropArea);
+          zonesGridEl.appendChild(card);
+        }
+
+        tzCombo.setValue(selectedTzToAdd || "Asia/Taipei");
+        memberCombo.setValue(selectedMemberTz || "Asia/Taipei");
+        editMemberCombo.setValue(selectedEditMemberTz || "Asia/Taipei");
+      }
+
+      function renderAll() {
+        renderPresetSelect();
+        renderZones();
+      }
+
+      // -----------------------
+      // Event wiring
+      // -----------------------
+      meetingDateEl.addEventListener("change", () => {
+        pushHistory("change meeting date");
+        state.meetingDate = meetingDateEl.value;
+        saveState();
+        renderZones();
+      });
+
+      meetingTimeEl.addEventListener("change", () => {
+        pushHistory("change meeting time");
+        state.meetingTime = meetingTimeEl.value;
+        saveState();
+        renderZones();
+      });
+
+      document
+        .getElementById("addZoneBtn")
+        .addEventListener("click", addZoneAction);
+      document
+        .getElementById("resetBtn")
+        .addEventListener("click", resetAction);
+      document
+        .getElementById("setNowBtn")
+        .addEventListener("click", setNowAction);
+
+      document
+        .getElementById("addMemberBtn")
+        .addEventListener("click", addMemberAction);
+      memberNameEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addMemberAction();
+        }
+      });
+
+      document
+        .getElementById("clearMembersBtn")
+        .addEventListener("click", clearMembersAction);
+
+      document
+        .getElementById("newPresetBtn")
+        .addEventListener("click", addPreset);
+      document
+        .getElementById("renamePresetBtn")
+        .addEventListener("click", renamePreset);
+      document
+        .getElementById("deletePresetBtn")
+        .addEventListener("click", deletePreset);
+      document
+        .getElementById("managePresetBtn")
+        .addEventListener("click", openPresetModal);
+
+      document
+        .getElementById("presetModalClose")
+        .addEventListener("click", closePresetModal);
+      presetModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === presetModalOverlay) closePresetModal();
+      });
+
+      document
+        .getElementById("presetSelectAllBtn")
+        .addEventListener("click", () => {
+          presetDraftSet = new Set(state.members.map((m) => m.id));
+          renderPresetMemberChecklist();
+        });
+      document
+        .getElementById("presetClearAllBtn")
+        .addEventListener("click", () => {
+          presetDraftSet = new Set();
+          renderPresetMemberChecklist();
+        });
+      document
+        .getElementById("presetSaveBtn")
+        .addEventListener("click", savePresetModal);
+
+      document
+        .getElementById("memberModalClose")
+        .addEventListener("click", closeMemberModal);
+      document
+        .getElementById("memberModalCancel")
+        .addEventListener("click", closeMemberModal);
+      document
+        .getElementById("memberModalSave")
+        .addEventListener("click", saveMemberModal);
+      document
+        .getElementById("deleteMemberBtn")
+        .addEventListener("click", deleteMemberModal);
+      memberModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === memberModalOverlay) closeMemberModal();
+      });
+
+      document
+        .getElementById("copyScheduleBtn")
+        .addEventListener("click", copyScheduleAction);
+      document
+        .getElementById("copySchedulePreviewBtn")
+        .addEventListener("click", () => {
+          const { ok, text, error } = buildCopyText();
+          if (!ok) return alert(error);
+          openCopyModal(text, true);
+        });
+
+      document
+        .getElementById("copyModalClose")
+        .addEventListener("click", closeCopyModal);
+      copyModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === copyModalOverlay) closeCopyModal();
+      });
+      document
+        .getElementById("copyModalSelectBtn")
+        .addEventListener("click", () => {
+          copyTextarea.focus();
+          copyTextarea.select();
+        });
+      document
+        .getElementById("copyModalCopyBtn")
+        .addEventListener("click", async () => {
+          const text = copyTextarea.value || "";
+          await copyToClipboardSmart(text);
+        });
+
+      // Import modal wiring
+      document
+        .getElementById("importMemoryBtn")
+        .addEventListener("click", openImportModal);
+
+      document
+        .getElementById("importModalClose")
+        .addEventListener("click", closeImportModal);
+      document
+        .getElementById("importCancelBtn")
+        .addEventListener("click", closeImportModal);
+      importModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === importModalOverlay) closeImportModal();
+      });
+
+      document
+        .getElementById("importPreviewBtn")
+        .addEventListener("click", () => {
+          const { ok, preview } = previewImportText(importTextarea.value || "");
+          importPreviewBox.textContent = preview;
+          if (!ok)
+            showToast("Preview found issues — fix errors before importing.");
+          else showToast("Preview OK ✅  Ready to import.");
+        });
+
+      document
+        .getElementById("importApplyBtn")
+        .addEventListener("click", () => {
+          const { parsed, ok, preview } = previewImportText(
+            importTextarea.value || "",
+          );
+          importPreviewBox.textContent = preview;
+          if (!ok) {
+            alert("Import blocked: fix errors first (see Preview).");
+            return;
+          }
+          const res = applyImport(parsed);
+          if (!res.ok) return alert(res.message || "Import failed.");
+          showToast(res.message);
+          closeImportModal();
+        });
+
+      //Export wiring
+      document
+        .getElementById("exportMemoryBtn")
+        .addEventListener("click", openExportModal);
+
+      document
+        .getElementById("exportModalClose")
+        .addEventListener("click", closeExportModal);
+      exportModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === exportModalOverlay) closeExportModal();
+      });
+
+      document
+        .getElementById("exportSelectBtn")
+        .addEventListener("click", () => {
+          exportTextarea.focus();
+          exportTextarea.select();
+        });
+
+      document
+        .getElementById("exportCopyBtn")
+        .addEventListener("click", copyExportText);
+
+      // Global shortcuts:
+      // Ctrl/Cmd+Z => undo app actions (toast delete undo also available)
+      // Ctrl/Cmd+Shift+C => copy schedule
+      document.addEventListener("keydown", (e) => {
+        const isMac = navigator.platform.toUpperCase().includes("MAC");
+        const key = e.key.toLowerCase();
+
+        const isUndo =
+          (isMac && e.metaKey && !e.shiftKey && key === "z") ||
+          (!isMac && e.ctrlKey && !e.shiftKey && key === "z");
+        const isCopySchedule =
+          (isMac && e.metaKey && e.shiftKey && key === "c") ||
+          (!isMac && e.ctrlKey && e.shiftKey && key === "c");
+
+        if (isCopySchedule) {
+          e.preventDefault();
+          copyScheduleAction();
+          return;
+        }
+
+        if (isUndo) {
+          const tag = (document.activeElement?.tagName || "").toLowerCase();
+          const isTextField = tag === "input" || tag === "textarea";
+          const toastOpen = document
+            .getElementById("undoToast")
+            ?.classList.contains("open");
+
+          if (isTextField && !toastOpen) return;
+
+          e.preventDefault();
+          if (toastOpen && lastDeleted) {
+            undoDeleteToastOnly();
+          } else {
+            undoHistory();
+          }
+        }
+      });
+
+      // -----------------------
+      // Init
+      // -----------------------
+      (async () => {
+        // Hydrate UI from whatever we loaded.
+        normalizeMemberOrder();
+        setInputsFromState();
+
+        selectedTzToAdd = "Asia/Taipei";
+        selectedMemberTz = state.zones[0] || "Asia/Taipei";
+        tzCombo.setValue(selectedTzToAdd);
+        memberCombo.setValue(selectedMemberTz);
+
+        setupUndoToast();
+        setupTrashDropZone();
+
+        // First-run only: auto-import members/presets from seed-members.txt.
+        const seedRes = await autoSeedFromFileIfNeeded();
+        if (!seedRes.ok) {
+          console.warn(seedRes.message);
+        }
+
+        // Ensure UI matches possibly-seeded state.
+        normalizeMemberOrder();
+        saveState();
+        setInputsFromState();
+
+        selectedMemberTz = state.zones[0] || "Asia/Taipei";
+        memberCombo.setValue(selectedMemberTz);
+        tzCombo.setValue(selectedTzToAdd);
+
+        renderAll();
+
+        if (seedRes.seeded) {
+          showToast(seedRes.message || "Seed imported ✅");
+        }
+      })();
+
+    </script>
+  </body>
+</html>
